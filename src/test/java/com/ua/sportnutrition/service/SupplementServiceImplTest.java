@@ -1,15 +1,22 @@
 package com.ua.sportnutrition.service;
 
+import com.ua.sportnutrition.domain.Brand;
 import com.ua.sportnutrition.domain.Supplement;
 import com.ua.sportnutrition.exception.SupplementNotFoundException;
 import com.ua.sportnutrition.repository.SupplementRepository;
 import com.ua.sportnutrition.service.mapper.SupplementMapper;
+import com.ua.sportnutrition.web.dto.CategoryCountDto;
+import com.ua.sportnutrition.web.dto.DiscountedSupplementDto;
+import com.ua.sportnutrition.web.dto.PageDto;
 import com.ua.sportnutrition.web.dto.SupplementCardDto;
 import com.ua.sportnutrition.web.dto.SupplementDetailDto;
 import com.ua.sportnutrition.web.dto.SupplementRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,6 +24,8 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -48,7 +57,7 @@ class SupplementServiceImplTest {
 
         assertThat(result).containsExactly(wheyCard);
         verify(repository).findAll();
-        verify(repository, never()).findByCategory(org.mockito.ArgumentMatchers.anyString());
+        verify(repository, never()).findByCategory(anyString());
         verify(mapper).toCard(whey);
     }
 
@@ -64,7 +73,7 @@ class SupplementServiceImplTest {
 
         assertThat(result).containsExactly(wheyCard);
         verify(repository).findAll();
-        verify(repository, never()).findByCategory(org.mockito.ArgumentMatchers.anyString());
+        verify(repository, never()).findByCategory(anyString());
     }
 
     @Test
@@ -72,7 +81,7 @@ class SupplementServiceImplTest {
         Supplement creatine = new Supplement(
                 2L,
                 "Creatine Monohydrate",
-                "Universal Nutrition",
+                new Brand(2L, "Universal Nutrition", "USA"),
                 new BigDecimal("620.00"),
                 500,
                 "/images/creatine.jpg",
@@ -91,6 +100,93 @@ class SupplementServiceImplTest {
         verify(repository).findByCategory("Креатин");
         verify(repository, never()).findAll();
         verify(mapper).toCard(creatine);
+    }
+
+    @Test
+    void findPage_withoutFilters_delegatesToFindAllPageable() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Supplement whey = sampleSupplement(1L);
+        SupplementCardDto wheyCard = sampleCard(1L);
+
+        when(repository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(whey), pageable, 25));
+        when(mapper.toCard(whey)).thenReturn(wheyCard);
+
+        PageDto<SupplementCardDto> result = service.findPage(null, null, pageable);
+
+        assertThat(result.content()).containsExactly(wheyCard);
+        assertThat(result.page()).isZero();
+        assertThat(result.size()).isEqualTo(10);
+        assertThat(result.totalElements()).isEqualTo(25);
+        assertThat(result.totalPages()).isEqualTo(3);
+        verify(repository).findAll(pageable);
+        verify(repository, never()).findFiltered(any(), any(), any());
+    }
+
+    @Test
+    void findPage_withFilters_delegatesToFindFiltered() {
+        Pageable pageable = PageRequest.of(0, 5);
+        Supplement whey = sampleSupplement(1L);
+        SupplementCardDto wheyCard = sampleCard(1L);
+
+        when(repository.findFiltered("Протеїн", "Optimum", pageable))
+                .thenReturn(new PageImpl<>(List.of(whey), pageable, 1));
+        when(mapper.toCard(whey)).thenReturn(wheyCard);
+
+        PageDto<SupplementCardDto> result = service.findPage("Протеїн", "Optimum", pageable);
+
+        assertThat(result.content()).containsExactly(wheyCard);
+        assertThat(result.totalElements()).isEqualTo(1);
+        verify(repository).findFiltered("Протеїн", "Optimum", pageable);
+        verify(repository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void search_whenBlankQuery_returnsEmptyListWithoutCallingRepository() {
+        List<SupplementCardDto> result = service.search("   ");
+
+        assertThat(result).isEmpty();
+        verifyNoInteractions(repository, mapper);
+    }
+
+    @Test
+    void search_whenQueryProvided_trimsAndMapsResults() {
+        Supplement whey = sampleSupplement(1L);
+        SupplementCardDto wheyCard = sampleCard(1L);
+
+        when(repository.searchFullText("протеїн")).thenReturn(List.of(whey));
+        when(mapper.toCard(whey)).thenReturn(wheyCard);
+
+        List<SupplementCardDto> result = service.search("  протеїн  ");
+
+        assertThat(result).containsExactly(wheyCard);
+        verify(repository).searchFullText("протеїн");
+        verify(mapper).toCard(whey);
+    }
+
+    @Test
+    void findDiscounted_returnsMappedPageDto() {
+        Pageable pageable = PageRequest.of(0, 10);
+        DiscountedSupplementDto dto = new DiscountedSupplementDto(
+                1L, "100% Whey Gold Standard", "Optimum Nutrition",
+                new BigDecimal("1850.00"), new BigDecimal("1572.50"), "Протеїн");
+
+        when(repository.findDiscounted(pageable)).thenReturn(new PageImpl<>(List.of(dto), pageable, 1));
+
+        PageDto<DiscountedSupplementDto> result = service.findDiscounted(pageable);
+
+        assertThat(result.content()).containsExactly(dto);
+        assertThat(result.totalElements()).isEqualTo(1);
+        verify(repository).findDiscounted(pageable);
+    }
+
+    @Test
+    void countByCategory_returnsCategoryCountDto() {
+        when(repository.countByCategoryViaFunction("Протеїн")).thenReturn(5);
+
+        CategoryCountDto result = service.countByCategory("Протеїн");
+
+        assertThat(result).isEqualTo(new CategoryCountDto("Протеїн", 5));
+        verify(repository).countByCategoryViaFunction("Протеїн");
     }
 
     @Test
@@ -176,7 +272,7 @@ class SupplementServiceImplTest {
                 .hasMessageContaining("999");
 
         verify(repository).findById(999L);
-        verify(repository, never()).save(org.mockito.ArgumentMatchers.any());
+        verify(repository, never()).save(any());
         verifyNoInteractions(mapper);
     }
 
@@ -206,7 +302,7 @@ class SupplementServiceImplTest {
         return new Supplement(
                 id,
                 "100% Whey Gold Standard",
-                "Optimum Nutrition",
+                new Brand(1L, "Optimum Nutrition", "USA"),
                 new BigDecimal("1850.00"),
                 2270,
                 "/images/whey-gold.jpg",

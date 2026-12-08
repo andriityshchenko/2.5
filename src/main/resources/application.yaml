@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: sportnutrition
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sportnutrition}
+    username: ${DB_USERNAME:sportnutrition}
+    password: ${DB_PASSWORD:sportnutrition}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: 8080

@@ -1,5 +1,6 @@
 package com.ua.sportnutrition.service.mapper;
 
+import com.ua.sportnutrition.domain.Brand;
 import com.ua.sportnutrition.domain.Supplement;
 import com.ua.sportnutrition.web.dto.SupplementCardDto;
 import com.ua.sportnutrition.web.dto.SupplementDetailDto;
@@ -13,7 +14,7 @@ public class SupplementMapper {
         return new SupplementCardDto(
                 s.getId(),
                 s.getName(),
-                s.getBrand(),
+                extractBrandName(s),
                 s.getPrice(),
                 s.getImageUrl());
     }
@@ -22,7 +23,7 @@ public class SupplementMapper {
         return new SupplementDetailDto(
                 s.getId(),
                 s.getName(),
-                s.getBrand(),
+                extractBrandName(s),
                 s.getPrice(),
                 s.getWeightGrams(),
                 s.getImageUrl(),
@@ -34,7 +35,7 @@ public class SupplementMapper {
     public Supplement toDomain(SupplementRequest r) {
         Supplement s = new Supplement();
         s.setName(r.name());
-        s.setBrand(r.brand());
+        s.setBrand(new Brand(null, r.brand(), null));
         s.setPrice(r.price());
         s.setWeightGrams(r.weightGrams());
         s.setImageUrl(r.imageUrl());
@@ -42,5 +43,9 @@ public class SupplementMapper {
         s.setCategory(r.category());
         s.setFlavor(r.flavor());
         return s;
+    }
+
+    private static String extractBrandName(Supplement s) {
+        return s.getBrand() != null ? s.getBrand().getName() : null;
     }
 }

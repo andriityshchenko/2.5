@@ -1,0 +1,350 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-brands
+      author: andriityshchenko
+      changes:
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 1}
+              - column: {name: name, value: "Optimum Nutrition"}
+              - column: {name: country, value: "USA"}
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 2}
+              - column: {name: name, value: "Universal Nutrition"}
+              - column: {name: country, value: "USA"}
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 3}
+              - column: {name: name, value: "MyProtein"}
+              - column: {name: country, value: "UK"}
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 4}
+              - column: {name: name, value: "Cellucor"}
+              - column: {name: country, value: "USA"}
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 5}
+              - column: {name: name, value: "NOW Foods"}
+              - column: {name: country, value: "USA"}
+        - insert:
+            tableName: brands
+            columns:
+              - column: {name: id, valueNumeric: 6}
+              - column: {name: name, value: "BSN"}
+              - column: {name: country, value: "USA"}
+        - sql:
+            sql: ALTER TABLE brands ALTER COLUMN id RESTART WITH 7;
+
+  - changeSet:
+      id: 002-seed-supplements
+      author: andriityshchenko
+      changes:
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 1}
+              - column: {name: name, value: "100% Whey Gold Standard"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 1850.00}
+              - column: {name: weight_grams, valueNumeric: 2270}
+              - column: {name: image_url, value: "/images/whey-gold.jpg"}
+              - column: {name: description, value: "Преміальний сироватковий протеїн із високим вмістом BCAA. 24 г білка на порцію."}
+              - column: {name: category, value: "Протеїн"}
+              - column: {name: flavor, value: "Подвійний шоколад"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 2}
+              - column: {name: name, value: "Creatine Monohydrate"}
+              - column: {name: brand_id, valueNumeric: 2}
+              - column: {name: price, valueNumeric: 620.00}
+              - column: {name: weight_grams, valueNumeric: 500}
+              - column: {name: image_url, value: "/images/creatine-universal.jpg"}
+              - column: {name: description, value: "Мікронізований креатин моногідрат для збільшення сили та витривалості."}
+              - column: {name: category, value: "Креатин"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 3}
+              - column: {name: name, value: "BCAA 2:1:1"}
+              - column: {name: brand_id, valueNumeric: 3}
+              - column: {name: price, valueNumeric: 780.00}
+              - column: {name: weight_grams, valueNumeric: 500}
+              - column: {name: image_url, value: "/images/bcaa-myprotein.jpg"}
+              - column: {name: description, value: "Амінокислоти з розгалуженим ланцюгом для відновлення м'язів після тренування."}
+              - column: {name: category, value: "Амінокислоти"}
+              - column: {name: flavor, value: "Тропічний мікс"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 4}
+              - column: {name: name, value: "Pre-Workout C4 Original"}
+              - column: {name: brand_id, valueNumeric: 4}
+              - column: {name: price, valueNumeric: 1120.00}
+              - column: {name: weight_grams, valueNumeric: 390}
+              - column: {name: image_url, value: "/images/c4-original.jpg"}
+              - column: {name: description, value: "Передтренувальний комплекс із бета-аланіном, кофеїном та креатином для фокусу."}
+              - column: {name: category, value: "Передтренувальник"}
+              - column: {name: flavor, value: "Вишневий лимонад"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 5}
+              - column: {name: name, value: "Omega-3 Fish Oil"}
+              - column: {name: brand_id, valueNumeric: 5}
+              - column: {name: price, valueNumeric: 450.00}
+              - column: {name: weight_grams, valueNumeric: 200}
+              - column: {name: image_url, value: "/images/omega3-now.jpg"}
+              - column: {name: description, value: "Риб'ячий жир із високою концентрацією EPA та DHA для серця й суглобів."}
+              - column: {name: category, value: "Вітаміни та мінерали"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 6}
+              - column: {name: name, value: "Gold Standard 100% Casein"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 1950.00}
+              - column: {name: weight_grams, valueNumeric: 1820}
+              - column: {name: image_url, value: "/images/casein-gold.jpg"}
+              - column: {name: description, value: "Міцелярний казеїновий протеїн повільного засвоєння перед сном."}
+              - column: {name: category, value: "Протеїн"}
+              - column: {name: flavor, value: "Вершкова ваніль"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 7}
+              - column: {name: name, value: "Impact Whey Isolate"}
+              - column: {name: brand_id, valueNumeric: 3}
+              - column: {name: price, valueNumeric: 2150.00}
+              - column: {name: weight_grams, valueNumeric: 2500}
+              - column: {name: image_url, value: "/images/impact-isolate.jpg"}
+              - column: {name: description, value: "Очищений сироватковий ізолят із мінімальним вмістом жирів і лактози."}
+              - column: {name: category, value: "Протеїн"}
+              - column: {name: flavor, value: "Солона карамель"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 8}
+              - column: {name: name, value: "Syntha-6 Protein"}
+              - column: {name: brand_id, valueNumeric: 6}
+              - column: {name: price, valueNumeric: 1680.00}
+              - column: {name: weight_grams, valueNumeric: 2270}
+              - column: {name: image_url, value: "/images/syntha6.jpg"}
+              - column: {name: description, value: "Багатокомпонентний протеїн із приємною текстурою молочного коктейлю."}
+              - column: {name: category, value: "Протеїн"}
+              - column: {name: flavor, value: "Полуничний мілкшейк"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 9}
+              - column: {name: name, value: "Micronized Creatine Powder"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 740.00}
+              - column: {name: weight_grams, valueNumeric: 634}
+              - column: {name: image_url, value: "/images/creatine-on.jpg"}
+              - column: {name: description, value: "Чистий мікронізований креатин моногідрат Creapure для швидкого набору сили."}
+              - column: {name: category, value: "Креатин"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 10}
+              - column: {name: name, value: "Creatine Monohydrate Pure"}
+              - column: {name: brand_id, valueNumeric: 3}
+              - column: {name: price, valueNumeric: 590.00}
+              - column: {name: weight_grams, valueNumeric: 500}
+              - column: {name: image_url, value: "/images/creatine-myprotein.jpg"}
+              - column: {name: description, value: "Базовий креатин для вибухової потужності під час силових тренувань."}
+              - column: {name: category, value: "Креатин"}
+              - column: {name: flavor, value: "Блакитна малина"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 11}
+              - column: {name: name, value: "N.O.-Xplode Pre-Workout"}
+              - column: {name: brand_id, valueNumeric: 6}
+              - column: {name: price, valueNumeric: 1290.00}
+              - column: {name: weight_grams, valueNumeric: 555}
+              - column: {name: image_url, value: "/images/no-xplode.jpg"}
+              - column: {name: description, value: "Енергетичний передтренувальний комплекс із цитруліном та кофеїном."}
+              - column: {name: category, value: "Передтренувальник"}
+              - column: {name: flavor, value: "Зелене яблуко"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 12}
+              - column: {name: name, value: "C4 Ultimate Pre-Workout"}
+              - column: {name: brand_id, valueNumeric: 4}
+              - column: {name: price, valueNumeric: 1490.00}
+              - column: {name: weight_grams, valueNumeric: 440}
+              - column: {name: image_url, value: "/images/c4-ultimate.jpg"}
+              - column: {name: description, value: "Посилений передтренувальний комплекс для максимального пампа та витривалості."}
+              - column: {name: category, value: "Передтренувальник"}
+              - column: {name: flavor, value: "Крижаний кавун"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 13}
+              - column: {name: name, value: "Amino X Effervescent BCAA"}
+              - column: {name: brand_id, valueNumeric: 6}
+              - column: {name: price, valueNumeric: 890.00}
+              - column: {name: weight_grams, valueNumeric: 435}
+              - column: {name: image_url, value: "/images/amino-x.jpg"}
+              - column: {name: description, value: "Шипучі амінокислоти BCAA з вітаміном D і таурином без цукру."}
+              - column: {name: category, value: "Амінокислоти"}
+              - column: {name: flavor, value: "Фруктовий пунш"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 14}
+              - column: {name: name, value: "Essential Amino Energy"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 960.00}
+              - column: {name: weight_grams, valueNumeric: 270}
+              - column: {name: image_url, value: "/images/amino-energy.jpg"}
+              - column: {name: description, value: "Амінокислоти та натуральний кофеїн із зеленого чаю для тонусу впродовж дня."}
+              - column: {name: category, value: "Амінокислоти"}
+              - column: {name: flavor, value: "Апельсин"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 15}
+              - column: {name: name, value: "L-Glutamine Powder"}
+              - column: {name: brand_id, valueNumeric: 5}
+              - column: {name: price, valueNumeric: 540.00}
+              - column: {name: weight_grams, valueNumeric: 454}
+              - column: {name: image_url, value: "/images/glutamine-now.jpg"}
+              - column: {name: description, value: "Чистий L-глютамін для підтримки імунітету та швидкого відновлення тканин."}
+              - column: {name: category, value: "Амінокислоти"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 16}
+              - column: {name: name, value: "Serious Mass Gainer"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 2100.00}
+              - column: {name: weight_grams, valueNumeric: 5450}
+              - column: {name: image_url, value: "/images/serious-mass.jpg"}
+              - column: {name: description, value: "Висококалорійний гейнер для набору м'язової маси з комплексом вітамінів."}
+              - column: {name: category, value: "Гейнер"}
+              - column: {name: flavor, value: "Шоколад"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 17}
+              - column: {name: name, value: "True-Mass 1200"}
+              - column: {name: brand_id, valueNumeric: 6}
+              - column: {name: price, valueNumeric: 2350.00}
+              - column: {name: weight_grams, valueNumeric: 4650}
+              - column: {name: image_url, value: "/images/true-mass.jpg"}
+              - column: {name: description, value: "Ультрапреміальний гейнер на основі складних вуглеводів і білкової матриці."}
+              - column: {name: category, value: "Гейнер"}
+              - column: {name: flavor, value: "Ванільне морозиво"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 18}
+              - column: {name: name, value: "Weight Gainer Blend"}
+              - column: {name: brand_id, valueNumeric: 3}
+              - column: {name: price, valueNumeric: 1420.00}
+              - column: {name: weight_grams, valueNumeric: 2500}
+              - column: {name: image_url, value: "/images/gainer-myprotein.jpg"}
+              - column: {name: description, value: "Збалансований гейнер із вівсяним борошном та сироватковим концентратом."}
+              - column: {name: category, value: "Гейнер"}
+              - column: {name: flavor, value: "Шоколад-м'ята"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 19}
+              - column: {name: name, value: "Opti-Men Multivitamin"}
+              - column: {name: brand_id, valueNumeric: 1}
+              - column: {name: price, valueNumeric: 920.00}
+              - column: {name: weight_grams, valueNumeric: 180}
+              - column: {name: image_url, value: "/images/opti-men.jpg"}
+              - column: {name: description, value: "Спортивний вітамінно-мінеральний комплекс для чоловіків із амінокислотами."}
+              - column: {name: category, value: "Вітаміни та мінерали"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 20}
+              - column: {name: name, value: "Animal Pak Multivitamin"}
+              - column: {name: brand_id, valueNumeric: 2}
+              - column: {name: price, valueNumeric: 1380.00}
+              - column: {name: weight_grams, valueNumeric: 440}
+              - column: {name: image_url, value: "/images/animal-pak.jpg"}
+              - column: {name: description, value: "Легендарний комплекс вітамінів, мінералів і антиоксидантів для атлетів."}
+              - column: {name: category, value: "Вітаміни та мінерали"}
+              - column: {name: flavor, value: "Апельсин"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 21}
+              - column: {name: name, value: "Vitamin D3 5000 IU"}
+              - column: {name: brand_id, valueNumeric: 5}
+              - column: {name: price, valueNumeric: 360.00}
+              - column: {name: weight_grams, valueNumeric: 120}
+              - column: {name: image_url, value: "/images/vit-d3-now.jpg"}
+              - column: {name: description, value: "Вітамін D3 у м'яких капсулах для кісток та імунної підтримки."}
+              - column: {name: category, value: "Вітаміни та мінерали"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 22}
+              - column: {name: name, value: "Magnesium Citrate"}
+              - column: {name: brand_id, valueNumeric: 5}
+              - column: {name: price, valueNumeric: 490.00}
+              - column: {name: weight_grams, valueNumeric: 250}
+              - column: {name: image_url, value: "/images/magnesium-now.jpg"}
+              - column: {name: description, value: "Цитрат магнію з високою біодоступністю для нервової системи та м'язів."}
+              - column: {name: category, value: "Вітаміни та мінерали"}
+              - column: {name: flavor, value: "Без смаку"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 23}
+              - column: {name: name, value: "Clear Whey Isolate"}
+              - column: {name: brand_id, valueNumeric: 3}
+              - column: {name: price, valueNumeric: 1590.00}
+              - column: {name: weight_grams, valueNumeric: 875}
+              - column: {name: image_url, value: "/images/clear-whey.jpg"}
+              - column: {name: description, value: "Освіжаючий гідролізований ізолят протеїну у форматі легкого фруктового напою."}
+              - column: {name: category, value: "Протеїн"}
+              - column: {name: flavor, value: "Персиковий чай"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 24}
+              - column: {name: name, value: "Animal Cuts Thermogenic"}
+              - column: {name: brand_id, valueNumeric: 2}
+              - column: {name: price, valueNumeric: 1240.00}
+              - column: {name: weight_grams, valueNumeric: 350}
+              - column: {name: image_url, value: "/images/animal-cuts.jpg"}
+              - column: {name: description, value: "Термогенний передтренувальний комплекс для контролю рельєфу й метаболізму."}
+              - column: {name: category, value: "Передтренувальник"}
+              - column: {name: flavor, value: "Грейпфрут"}
+        - insert:
+            tableName: supplements
+            columns:
+              - column: {name: id, valueNumeric: 25}
+              - column: {name: name, value: "Cor-Performance Creatine"}
+              - column: {name: brand_id, valueNumeric: 4}
+              - column: {name: price, valueNumeric: 690.00}
+              - column: {name: weight_grams, valueNumeric: 360}
+              - column: {name: image_url, value: "/images/c4-creatine.jpg"}
+              - column: {name: description, value: "Мікронізований креатин моногідрат без домішок для щоденного прийому."}
+              - column: {name: category, value: "Креатин"}
+              - column: {name: flavor, value: "Без смаку"}
+        - sql:
+            sql: ALTER TABLE supplements ALTER COLUMN id RESTART WITH 26;

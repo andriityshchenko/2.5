@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-discounted-view-and-category-count-function
+      author: andriityshchenko
+      changes:
+        - sql:
+            sql: |
+              CREATE OR REPLACE VIEW supplements_discounted AS
+              SELECT s.id,
+                     s.name,
+                     b.name AS brand,
+                     s.price AS original_price,
+                     ROUND(s.price * 0.85, 2) AS discounted_price,
+                     s.category
+              FROM supplements s
+              JOIN brands b ON b.id = s.brand_id
+              WHERE s.price >= 800.00;
+
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION count_supplements_by_category(p_category VARCHAR)
+              RETURNS INTEGER
+              LANGUAGE sql
+              AS $$
+                  SELECT COUNT(*)::INTEGER
+                  FROM supplements
+                  WHERE LOWER(category) = LOWER(p_category);
+              $$;

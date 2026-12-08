@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-search-vector-and-trigger
+      author: andriityshchenko
+      changes:
+        - sql:
+            sql: ALTER TABLE supplements ADD COLUMN search_vector tsvector;
+
+        - sql:
+            sql: |
+              UPDATE supplements s
+              SET search_vector =
+                  setweight(to_tsvector('simple', coalesce(s.name, '')), 'A') ||
+                  setweight(to_tsvector('simple', coalesce(b.name, '') || ' ' || coalesce(s.category, '')), 'B') ||
+                  setweight(to_tsvector('simple', coalesce(s.description, '') || ' ' || coalesce(s.flavor, '')), 'C')
+              FROM brands b
+              WHERE b.id = s.brand_id;
+
+        - sql:
+            sql: CREATE INDEX idx_supplements_search_vector ON supplements USING GIN (search_vector);
+
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION supplements_search_vector_trigger()
+              RETURNS trigger
+              LANGUAGE plpgsql
+              AS $$
+              DECLARE
+                  v_brand_name VARCHAR(150);
+              BEGIN
+                  SELECT b.name INTO v_brand_name FROM brands b WHERE b.id = NEW.brand_id;
+                  NEW.search_vector :=
+                      setweight(to_tsvector('simple', coalesce(NEW.name, '')), 'A') ||
+                      setweight(to_tsvector('simple', coalesce(v_brand_name, '') || ' ' || coalesce(NEW.category, '')), 'B') ||
+                      setweight(to_tsvector('simple', coalesce(NEW.description, '') || ' ' || coalesce(NEW.flavor, '')), 'C');
+                  RETURN NEW;
+              END;
+              $$;
+
+              CREATE TRIGGER trg_supplements_search_vector
+              BEFORE INSERT OR UPDATE ON supplements
+              FOR EACH ROW
+              EXECUTE FUNCTION supplements_search_vector_trigger();

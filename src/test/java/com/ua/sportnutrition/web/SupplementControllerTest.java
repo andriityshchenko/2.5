@@ -3,6 +3,9 @@ package com.ua.sportnutrition.web;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ua.sportnutrition.exception.SupplementNotFoundException;
 import com.ua.sportnutrition.service.SupplementService;
+import com.ua.sportnutrition.web.dto.CategoryCountDto;
+import com.ua.sportnutrition.web.dto.DiscountedSupplementDto;
+import com.ua.sportnutrition.web.dto.PageDto;
 import com.ua.sportnutrition.web.dto.SupplementCardDto;
 import com.ua.sportnutrition.web.dto.SupplementDetailDto;
 import com.ua.sportnutrition.web.dto.SupplementRequest;
@@ -10,6 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -81,6 +87,92 @@ class SupplementControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Creatine Monohydrate"));
 
         verify(supplementService).findAll("Креатин");
+    }
+
+    @Test
+    void page_returns200WithPageDtoMetadataAndSorting() throws Exception {
+        PageDto<SupplementCardDto> pageDto = new PageDto<>(
+                List.of(new SupplementCardDto(2L, "Creatine Monohydrate", "Universal Nutrition",
+                        new BigDecimal("620.00"), "/images/creatine-universal.jpg")),
+                1,
+                5,
+                25,
+                5
+        );
+        Pageable expectedPageable = PageRequest.of(1, 5, Sort.by(Sort.Order.asc("price")));
+        when(supplementService.findPage("Креатин", null, expectedPageable)).thenReturn(pageDto);
+
+        mockMvc.perform(get("/api/supplements/page")
+                        .param("category", "Креатин")
+                        .param("page", "1")
+                        .param("size", "5")
+                        .param("sort", "price,asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].name").value("Creatine Monohydrate"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalElements").value(25))
+                .andExpect(jsonPath("$.totalPages").value(5));
+
+        verify(supplementService).findPage("Креатин", null, expectedPageable);
+    }
+
+    @Test
+    void search_withQuery_returns200AndResults() throws Exception {
+        List<SupplementCardDto> found = List.of(
+                new SupplementCardDto(1L, "100% Whey Gold Standard", "Optimum Nutrition",
+                        new BigDecimal("1850.00"), "/images/whey-gold.jpg")
+        );
+        when(supplementService.search("протеїн")).thenReturn(found);
+
+        mockMvc.perform(get("/api/supplements/search").param("q", "протеїн"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("100% Whey Gold Standard"));
+
+        verify(supplementService).search("протеїн");
+    }
+
+    @Test
+    void search_withoutQueryParam_returns400WithStructuredError() throws Exception {
+        mockMvc.perform(get("/api/supplements/search"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.details").isArray());
+
+        verify(supplementService, never()).search(any());
+    }
+
+    @Test
+    void discounted_returns200WithPagedDiscountedDtos() throws Exception {
+        PageDto<DiscountedSupplementDto> discounted = new PageDto<>(
+                List.of(new DiscountedSupplementDto(
+                        1L, "100% Whey Gold Standard", "Optimum Nutrition",
+                        new BigDecimal("1850.00"), new BigDecimal("1572.50"), "Протеїн")),
+                0,
+                10,
+                1,
+                1
+        );
+        when(supplementService.findDiscounted(any(Pageable.class))).thenReturn(discounted);
+
+        mockMvc.perform(get("/api/supplements/discounted"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].discountedPrice").value(1572.50))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void count_returns200WithCategoryCount() throws Exception {
+        when(supplementService.countByCategory("Протеїн")).thenReturn(new CategoryCountDto("Протеїн", 5));
+
+        mockMvc.perform(get("/api/supplements/count").param("category", "Протеїн"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category").value("Протеїн"))
+                .andExpect(jsonPath("$.count").value(5));
     }
 
     @Test

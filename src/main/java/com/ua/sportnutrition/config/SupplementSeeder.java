@@ -1,14 +1,17 @@
 package com.ua.sportnutrition.config;
 
+import com.ua.sportnutrition.domain.Brand;
 import com.ua.sportnutrition.domain.Supplement;
 import com.ua.sportnutrition.repository.SupplementRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
+@Profile("inmemory")
 public class SupplementSeeder implements ApplicationRunner {
 
     private final SupplementRepository repository;
@@ -21,7 +24,7 @@ public class SupplementSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         repository.save(new Supplement(null,
                 "100% Whey Gold Standard",
-                "Optimum Nutrition",
+                new Brand(null, "Optimum Nutrition", "USA"),
                 new BigDecimal("1850.00"),
                 2270,
                 "/images/whey-gold.jpg",
@@ -32,7 +35,7 @@ public class SupplementSeeder implements ApplicationRunner {
 
         repository.save(new Supplement(null,
                 "Creatine Monohydrate",
-                "Universal Nutrition",
+                new Brand(null, "Universal Nutrition", "USA"),
                 new BigDecimal("620.00"),
                 500,
                 "/images/creatine-universal.jpg",
@@ -43,7 +46,7 @@ public class SupplementSeeder implements ApplicationRunner {
 
         repository.save(new Supplement(null,
                 "BCAA 2:1:1",
-                "MyProtein",
+                new Brand(null, "MyProtein", "UK"),
                 new BigDecimal("780.00"),
                 500,
                 "/images/bcaa-myprotein.jpg",
@@ -54,7 +57,7 @@ public class SupplementSeeder implements ApplicationRunner {
 
         repository.save(new Supplement(null,
                 "Pre-Workout C4 Original",
-                "Cellucor",
+                new Brand(null, "Cellucor", "USA"),
                 new BigDecimal("1120.00"),
                 390,
                 "/images/c4-original.jpg",
@@ -65,7 +68,7 @@ public class SupplementSeeder implements ApplicationRunner {
 
         repository.save(new Supplement(null,
                 "Omega-3 Fish Oil",
-                "NOW Foods",
+                new Brand(null, "NOW Foods", "USA"),
                 new BigDecimal("450.00"),
                 200,
                 "/images/omega3-now.jpg",
