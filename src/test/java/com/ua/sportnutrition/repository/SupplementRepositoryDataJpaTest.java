@@ -273,11 +273,11 @@ class SupplementRepositoryDataJpaTest {
         long queriesWithoutGraph = statistics.getPrepareStatementCount();
 
         assertThat(lazyBrandNames).containsExactlyInAnyOrder("Optimum Nutrition", "BSN", "Cellucor");
-        assertThat(queriesWithoutGraph).isGreaterThanOrEqualTo(4);
+        assertThat(queriesWithoutGraph).isEqualTo(4L);
 
         testEntityManager.clear();
 
-        // 2. З @EntityGraph(attributePaths = { "brand" }) усе вантажиться одним LEFT JOIN без N+1
+        // 2. З @EntityGraph(attributePaths = { "brand" }) усе вантажиться одним JOIN без N+1
         statistics.clear();
         Page<Supplement> graphPage = supplementRepository.findAll(PageRequest.of(0, 10));
         List<String> graphBrandNames = graphPage.getContent().stream()
@@ -286,7 +286,7 @@ class SupplementRepositoryDataJpaTest {
         long queriesWithGraph = statistics.getPrepareStatementCount();
 
         assertThat(graphBrandNames).containsExactlyInAnyOrder("Optimum Nutrition", "BSN", "Cellucor");
-        assertThat(queriesWithGraph).isLessThanOrEqualTo(2);
+        assertThat(queriesWithGraph).isEqualTo(1L);
     }
 
     @Test
